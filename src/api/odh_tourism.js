@@ -11,7 +11,7 @@ const fetch_poi = fetch_no_parallel();
 export async function request_get_odh_poi(language = LANGUAGES.EN) {
   const params = {
     language: language,
-    fields: "Id,Detail." + language + ".Title,GpsPoints",
+    fields: "Id,Detail." + language + ".Title",
     removenullvalues: true,
     pagesize: 20000,
     origin: config.ORIGIN,
@@ -40,7 +40,7 @@ export async function request_get_odh_poi_details(poiId, language = LANGUAGES.EN
     language: language,
     origin: config.ORIGIN,
     removenullvalues: true,
-    fields: 'GpsPoints'
+    fields: 'GpsInfo'
   };
 
   const response = await fetch_poi(`${config.API_BASE_URL_TOURISM}/ODHActivityPoi/` + poiId + `?${toQueryParams(params)}`, { method: 'GET' });

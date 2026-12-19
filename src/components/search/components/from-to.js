@@ -117,11 +117,21 @@ async function setPlaceToCurrentPosition(input_name) {
     this.attemptSearch();
   }
 }
+
+// GpsInfo is a list of typed points. It is missing for places without coordinates.
+function getPoiPosition(poi) {
+  return (poi.GpsInfo || []).find(point => point.Gpstype === 'position');
+}
+
 function setFromToResult(result) {
   if (result.type === "odh_poi") {
     request_get_odh_poi_details(result.Id, this.language).then(poi => {
-      result.ref.coords = poi.GpsPoints.position.Longitude + ',' + poi.GpsPoints.position.Latitude;
-      result.stateless = poi.GpsPoints.position.Longitude + ":" + poi.GpsPoints.position.Latitude + ":WGS84[DD.DDDDD]";
+      const position = getPoiPosition(poi);
+      if (!position) {
+        return;
+      }
+      result.ref.coords = position.Longitude + ',' + position.Latitude;
+      result.stateless = position.Longitude + ":" + position.Latitude + ":WGS84[DD.DDDDD]";
       this.assignFrom(result);
     });
   }
@@ -157,8 +167,12 @@ function assignFrom(result) {
 function setDestinationToResult(result) {
   if (result.type === "odh_poi") {
     request_get_odh_poi_details(result.Id, this.language).then(poi => {
-      result.ref.coords = poi.GpsPoints.position.Longitude + ',' + poi.GpsPoints.position.Latitude;
-      result.stateless = poi.GpsPoints.position.Longitude + ":" + poi.GpsPoints.position.Latitude + ":WGS84[DD.DDDDD]";
+      const position = getPoiPosition(poi);
+      if (!position) {
+        return;
+      }
+      result.ref.coords = position.Longitude + ',' + position.Latitude;
+      result.stateless = position.Longitude + ":" + position.Latitude + ":WGS84[DD.DDDDD]";
       this.assignDestination(result)
     });
   }
